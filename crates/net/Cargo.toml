@@ -1,0 +1,10 @@
+[package]
+name = "audiolan-net"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+audiolan-proto = { workspace = true }
+tokio = { workspace = true }
+mdns-sd = { workspace = true }
+if-addrs = { workspace = true }

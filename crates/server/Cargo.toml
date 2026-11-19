@@ -1,0 +1,12 @@
+[package]
+name = "audiolan-server"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+audiolan-app = { workspace = true }
+iced = { workspace = true }

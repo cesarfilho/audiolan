@@ -1,0 +1,8 @@
+/target/
+/.worktrees/
+/worktrees/
+/.superpowers/**/state/
+/.superpowers/brainstorm/.last-port
+/.superpowers/brainstorm/.last-token
+.DS_Store
+Thumbs.db

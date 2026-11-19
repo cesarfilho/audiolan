@@ -1,0 +1,10 @@
+[package]
+name = "audiolan-app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+audiolan-proto = { workspace = true }
+audiolan-net = { workspace = true }
+audiolan-audio = { workspace = true }
+iced = { workspace = true }

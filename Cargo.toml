@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/proto",
+    "crates/net",
+    "crates/audio",
+    "crates/app",
+    "crates/server",
+    "crates/client",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+audiolan-proto = { path = "crates/proto" }
+audiolan-app = { path = "crates/app" }
+audiolan-net = { path = "crates/net" }
+audiolan-audio = { path = "crates/audio" }
+tokio = { version = "1", features = ["full"] }
+iced = { version = "0.13", features = ["tokio"] }
+cpal = "0.15"
+opus = "0.3"
+mdns-sd = "0.11"
+if-addrs = "0.10"
+
+[profile.dev]
+# áudio em debug fica pesado; otimizações básicas sem tornar build lento
+opt-level = 1

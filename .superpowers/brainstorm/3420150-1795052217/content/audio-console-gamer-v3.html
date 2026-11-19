@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audiolan // Voice Deck</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080c12;
+      --sidebar: #0b111a;
+      --surface: #101924;
+      --surface-raised: #152230;
+      --border: #24384a;
+      --text: #e8f4fc;
+      --muted: #91aabd;
+      --quiet: #59758a;
+      --mint: #48f0d0;
+      --mint-soft: rgba(72, 240, 208, .12);
+      --amber: #ffc568;
+      --red: #ff6f91;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 79% -3%, rgba(25,88,112,.3), transparent 38%), radial-gradient(ellipse at 90% 100%, rgba(104,54,156,.17), transparent 34%), var(--bg); }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    aside { background: rgba(11, 17, 26, .96); border-right: 1px solid var(--border); box-shadow: 8px 0 36px rgba(0,0,0,.16); padding: 26px 18px 18px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 33px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; color: #061116; font-weight: 850; border-radius: 10px 4px 10px 4px; background: linear-gradient(135deg,#81ffe6,var(--mint)); box-shadow: 0 0 24px rgba(72,240,208,.27); }
+    .brand-name { font-weight: 680; letter-spacing: -.025em; font-size: 16px; }
+    .brand-sub { margin-top: 3px; font-size: 10px; color: var(--quiet); letter-spacing: .11em; text-transform: uppercase; }
+    .nav-label { color: var(--quiet); font-size: 10px; letter-spacing: .13em; font-weight: 650; padding: 0 11px 10px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 11px; border-radius: 9px; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+    .nav-item.active { color: var(--text); background: linear-gradient(90deg,rgba(72,240,208,.14),rgba(72,240,208,.035)); box-shadow: inset 2px 0 var(--mint), 0 0 22px rgba(72,240,208,.035); }
+    .nav-icon { width: 18px; color: var(--mint); text-align: center; }
+    .side-spacer { flex: 1; }
+    .local-card { border: 1px solid var(--border); border-radius: 12px 5px 12px 5px; padding: 14px; background: linear-gradient(145deg,#111a24,#0d141d); }
+    .local-title { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px rgba(239,183,106,.32); }
+    .local-copy { color: var(--quiet); font-size: 11px; line-height: 1.55; margin: 9px 0 12px; }
+    .local-meta { padding-top: 10px; border-top: 1px solid var(--border); color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .role-select { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px; }
+    .role-select button { border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 10px; padding: 7px; }
+    .role-select button.selected { color: var(--text); background: #232a27; border-color: #394941; }
+    .main { min-width: 0; padding: 0 42px 34px; }
+    .topbar { height: 76px; border-bottom: 1px solid rgba(36,56,74,.82); display: flex; align-items: center; justify-content: space-between; }
+    .crumb { color: var(--quiet); font-size: 12px; }
+    .crumb b { color: var(--muted); font-weight: 500; }
+    .state-picker { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px 3px 8px 3px; background: #0d151e; border: 1px solid var(--border); }
+    .state-picker button { border: 0; border-radius: 6px; background: transparent; color: var(--quiet); padding: 7px 10px; font-size: 10px; }
+    .state-picker button.selected { background: #18312f; color: var(--mint); box-shadow: inset 0 0 0 1px rgba(72,240,208,.2); }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 31px 0 24px; }
+    .eyebrow { color: var(--mint); font-size: 10px; letter-spacing: .15em; font-weight: 650; text-transform: uppercase; margin-bottom: 9px; }
+    h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.045em; font-weight: 620; }
+    .subtitle { color: var(--muted); margin: 8px 0 0; font-size: 13px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 99px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .status-pill .dot { background: var(--amber); }
+    .status-pill.connected { color: #a8e9ca; border-color: rgba(77,214,161,.26); background: var(--mint-soft); }
+    .status-pill.connected .dot { background: var(--mint); box-shadow: 0 0 10px rgba(77,214,161,.45); }
+    .status-pill.connecting .dot { background: var(--amber); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: .3; } }
+    .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: center; padding: 26px 30px; background: linear-gradient(110deg,#12232a,#111a25 66%,#171426); border: 1px solid #2d5360; border-radius: 14px 4px 14px 4px; box-shadow: 0 18px 50px rgba(0,0,0,.24), inset 0 1px rgba(139,255,236,.04); }
+    .hero:after { content:""; position:absolute; right:190px; top:-180px; width:360px; height:360px; border:1px solid rgba(72,240,208,.11); border-radius:50%; box-shadow:0 0 0 25px rgba(72,240,208,.025),0 0 0 55px rgba(145,102,255,.035); pointer-events:none; }
+    .hero > * { position:relative; z-index:1; }
+    .hero-kicker { font: 650 10px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--mint); letter-spacing: .14em; text-transform: uppercase; }
+    .hero h2 { font-size: 22px; letter-spacing: -.035em; margin: 11px 0 7px; font-weight: 650; text-shadow: 0 0 25px rgba(72,240,208,.1); }
+    .hero p { max-width: 530px; color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0; }
+    .hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+    .primary { border: 1px solid #8bffeb; border-radius: 7px 3px 7px 3px; background: linear-gradient(110deg,#70ffe0,#39dcb9); color: #061511; font-weight: 750; font-size: 12px; padding: 11px 16px; box-shadow: 0 0 24px rgba(72,240,208,.24), inset 0 1px rgba(255,255,255,.3); }
+    .primary:hover { filter: brightness(1.08); box-shadow: 0 0 30px rgba(72,240,208,.34); }
+    .secondary { background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 11px; padding: 10px 13px; }
+    .secondary:hover { color: var(--text); border-color: #48544e; }
+    .hero-side { border-left: 1px solid var(--border); padding-left: 24px; }
+    .hero-side-label { color: var(--quiet); text-transform: uppercase; letter-spacing: .11em; font-size: 9px; }
+    .peer { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .peer-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #262e2a; color: var(--mint); font-size: 14px; }
+    .peer-name { font-size: 12px; font-weight: 560; }
+    .peer-role { color: var(--quiet); font-size: 10px; margin-top: 3px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 17px; }
+    .card { border: 1px solid var(--border); border-radius: 11px 3px 11px 3px; background: linear-gradient(145deg,rgba(18,28,39,.97),rgba(14,21,30,.97)); padding: 20px; min-height: 180px; box-shadow: 0 14px 36px rgba(0,0,0,.12); }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .card-title { font-size: 13px; font-weight: 610; }
+    .card-sub { margin-top: 5px; font-size: 10px; color: var(--quiet); }
+    .tag { font-size: 9px; color: var(--muted); padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; }
+    .meter-wrap { margin-top: 26px; }
+    .meter-labels { display: flex; justify-content: space-between; color: var(--quiet); font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; }
+    .meter { display: flex; gap: 3px; height: 14px; align-items: stretch; }
+    .meter span { flex: 1; border-radius: 2px; background: #303936; }
+    .meter span.on { background: var(--mint); box-shadow: 0 0 8px rgba(72,240,208,.36); }
+    .meter span.warn { background: var(--amber); box-shadow: 0 0 8px rgba(255,197,104,.25); }
+    .meter-value-row { display: flex; justify-content: space-between; align-items: center; margin-top: 11px; }
+    .meter-note { color: var(--quiet); font-size: 10px; }
+    .meter-value { color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .slider-row { margin-top: 27px; display: flex; align-items: center; gap: 13px; }
+    input[type=range] { appearance: none; width: 100%; height: 3px; border-radius: 99px; background: linear-gradient(to right,var(--mint) 0 55%,#303936 55% 100%); outline: none; }
+    input[type=range]::-webkit-slider-thumb { appearance: none; height: 12px; width: 12px; background: #e4f5ec; border: 2px solid var(--mint); border-radius: 50%; }
+    .slider-value { min-width: 34px; text-align: right; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .card-foot { display: flex; align-items: center; gap: 7px; margin-top: 16px; color: var(--quiet); font-size: 10px; }
+    .foot-dot { width: 5px; height: 5px; background: var(--mint); border-radius: 99px; }
+    .session-strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 17px; border: 1px solid #2b4653; background: linear-gradient(100deg,#111c25,#121723); border-radius: 10px 3px 10px 3px; margin-top: 17px; box-shadow: inset 3px 0 var(--mint); }
+    .session-left { display: flex; align-items: center; gap: 11px; }
+    .session-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--mint); background: var(--mint-soft); }
+    .session-title { font-size: 11px; font-weight: 580; }
+    .session-sub { color: var(--quiet); font-size: 9px; margin-top: 3px; }
+    .session-meta { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .controls { display: flex; gap: 8px; }
+    .control { border: 1px solid var(--border); border-radius: 7px 3px 7px 3px; padding: 8px 11px; background: var(--surface-raised); color: var(--muted); font-size: 10px; }
+    .control:disabled { opacity:.35; cursor:not-allowed; }
+    .control.active { background: #252c28; border-color: #42564a; color: var(--mint); }
+    .control.end { color: #f0a0a0; }
+    .footnote { margin: 17px 2px 0; color: var(--quiet); font-size: 10px; display: flex; justify-content: space-between; }
+    @media (max-width: 900px) { .shell { grid-template-columns: 200px minmax(0,1fr); } .main { padding: 0 24px 28px; } .hero { grid-template-columns: 1fr; } .hero-side { border-left: 0; border-top: 1px solid var(--border); padding: 17px 0 0; } }
+    @media (max-width: 680px) { .shell { grid-template-columns: 1fr; } aside { display: none; } .main { padding: 0 17px 22px; } .topbar { height: 61px; } .heading { align-items: flex-start; flex-direction: column; } .grid { grid-template-columns: 1fr; } .hero { padding: 22px; } .state-picker button { padding: 7px 6px; } .session-strip { align-items: flex-start; flex-direction: column; } .footnote { flex-direction: column; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">audiolan</div><div class="brand-sub">LAN VOICE DECK</div></div></div>
+      <div class="nav-label">ESPAÇO DE TRABALHO</div>
+      <div class="nav-item active"><span class="nav-icon">◉</span>Console de áudio</div>
+      <div class="side-spacer"></div>
+      <div class="local-card">
+        <div class="local-title"><span class="dot"></span>Rede local</div>
+        <div class="local-copy">Descoberta automática do outro dispositivo nesta rede.</div>
+        <div class="local-meta">_audiolan._udp.local</div>
+        <div class="role-select"><button class="selected" data-role="server" onclick="setRole('server',this)">Servidor</button><button data-role="client" onclick="setRole('client',this)">Cliente</button></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">VOICE DECK <span style="color:#48f0d0"> // </span> <b>CANAL 01</b></div>
+        <div class="state-picker" aria-label="Prévia de estados"><button class="selected" onclick="setState('disconnected',this)">Desconectado</button><button onclick="setState('connecting',this)">Conectando</button><button onclick="setState('connected',this)">Conectado</button></div>
+      </header>
+      <section class="heading">
+        <div><div class="eyebrow">VOICE LINK · LOCAL NETWORK</div><h1>Canal de voz</h1><p class="subtitle">Conecte seu squad na rede local e fale em tempo real.</p></div>
+        <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Desconectado</span></div>
+      </section>
+      <section class="hero">
+        <div><div class="hero-kicker" id="heroKicker">PARTY CHANNEL · FULL-DUPLEX</div><h2 id="heroTitle">Entre no canal. Fale sem parar.</h2><p id="heroCopy">Use um fone com microfone para falar e ouvir ao mesmo tempo. Conecte dois dispositivos na mesma rede; voz direta, sem gravação.</p>
+          <div class="hero-actions"><button class="primary" id="mainAction" onclick="cycleState()">Iniciar servidor</button></div>
+        </div>
+        <div class="hero-side"><div class="hero-side-label">SEU CANAL</div><div class="peer"><div class="peer-icon">⌁</div><div><div class="peer-name" id="roleName">Audiolan · Servidor</div><div class="peer-role" id="roleCaption">Organiza a sala de voz</div></div></div></div>
+      </section>
+      <section class="grid">
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">Sua voz</div><div class="card-sub">Microfone do fone · nível de entrada</div></div><span class="tag">ENTRADA</span></div>
+          <div class="meter-wrap"><div class="meter-labels"><span>−48 dB</span><span>−24 dB</span><span>0 dB</span></div><div class="meter" id="micMeter"></div><div class="meter-value-row"><span class="meter-note" id="micNote">Aguardando início da sessão</span><span class="meter-value" id="micValue">— dB</span></div></div>
+          <div class="slider-row"><input aria-label="Ganho do microfone" type="range" min="0" max="100" value="70" oninput="setValue(this,'micGain')"><span class="slider-value" id="micGain">70%</span></div>
+          <div class="card-foot"><span class="foot-dot"></span>Ganho de entrada</div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">Voz do outro dispositivo</div><div class="card-sub">Saída no fone · áudio recebido</div></div><span class="tag">SAÍDA</span></div>
+          <div class="meter-wrap"><div class="meter-labels"><span>−48 dB</span><span>−24 dB</span><span>0 dB</span></div><div class="meter" id="outMeter"></div><div class="meter-value-row"><span class="meter-note" id="outNote">Pronto para reproduzir áudio</span><span class="meter-value" id="outValue">— dB</span></div></div>
+          <div class="slider-row"><input aria-label="Volume de saída" type="range" min="0" max="100" value="55" oninput="setValue(this,'outGain')"><span class="slider-value" id="outGain">55%</span></div>
+          <div class="card-foot"><span class="foot-dot"></span>Volume de reprodução</div>
+        </article>
+      </section>
+      <section class="session-strip"><div class="session-left"><div class="session-icon">◉</div><div><div class="session-title" id="sessionTitle">Controles da sessão</div><div class="session-sub" id="sessionSub">Conecte para falar e ouvir simultaneamente</div></div></div><div class="session-meta" id="sessionMeta">VOZ NOS DOIS SENTIDOS</div><div class="controls"><button class="control" id="muteButton" onclick="this.classList.toggle('active'); this.textContent=this.classList.contains('active')?'Microfone mudo':'Microfone ativo'">Microfone ativo</button><button class="control end" id="endButton" onclick="setState('disconnected',document.querySelectorAll('.state-picker button')[0])">Desconectar</button></div></section>
+      <div class="footnote"><span>Conexão direta · descoberta automática na rede local.</span><span>Sem gravação · 1 pessoa em cada dispositivo</span></div>
+    </main>
+  </div>
+  <script>
+    const levels={mic:document.getElementById('micMeter'),out:document.getElementById('outMeter')};
+    for (const el of Object.values(levels)) for(let i=0;i<34;i++){const s=document.createElement('span'); el.appendChild(s);}
+    let role='server';
+    function setValue(input,id){document.getElementById(id).textContent=input.value+'%'; const percent=input.value; input.style.background=`linear-gradient(to right,var(--mint) 0 ${percent}%,#303936 ${percent}% 100%)`;}
+    function setRole(next,button){role=next;document.querySelectorAll('.role-select button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');document.getElementById('roleName').textContent='Audiolan · '+(role==='server'?'Servidor':'Cliente');document.getElementById('roleCaption').textContent=role==='server'?'Organiza a sala de voz':'Conecta-se à sala de voz';document.getElementById('mainAction').textContent=role==='server'?'Abrir canal':'Conectar ao canal';}
+    function setState(next,button){document.querySelectorAll('.state-picker button').forEach(b=>b.classList.remove('selected'));button.classList.add('selected');const pill=document.getElementById('statusPill');pill.className='status-pill'+(next==='connected'?' connected':next==='connecting'?' connecting':'');const labels={disconnected:'Desconectado',connecting:'Conectando',connected:'Conectado'};document.getElementById('statusText').textContent=labels[next];document.getElementById('heroKicker').textContent=next==='connected'?'CHAMADA ATIVA · FULL-DUPLEX':next==='connecting'?'PROCURANDO DISPOSITIVO':'CONEXÃO FULL-DUPLEX';document.getElementById('heroTitle').textContent=next==='connected'?'Fale e ouça ao mesmo tempo':next==='connecting'?'Conectando à rede local':'Conecte e fale em tempo real';document.getElementById('heroCopy').textContent=next==='connected'?'Microfone e saída do fone ativos. Ajuste os níveis, silencie o microfone ou encerre a chamada.':next==='connecting'?'O Audiolan está encontrando o outro dispositivo para iniciar áudio nos dois sentidos.':'Use um fone com microfone para falar e ouvir ao mesmo tempo. O Audiolan encontra o outro dispositivo na rede local; nada é gravado.';document.getElementById('mainAction').textContent=next==='connected'?'Desconectar':next==='connecting'?'Cancelar conexão':role==='server'?'Iniciar servidor':'Conectar à sala';document.getElementById('mainAction').onclick=()=>setState(next==='connected'||next==='connecting'?'disconnected':'connecting',document.querySelectorAll('.state-picker button')[next==='connected'||next==='connecting'?0:1]);document.getElementById('sessionTitle').textContent=next==='connected'?'Controles da chamada':'Controles da sessão';document.getElementById('sessionSub').textContent=next==='connected'?'Áudio ativo nos dois sentidos':next==='connecting'?'Descoberta mDNS · aguardando o outro dispositivo':'Conecte para falar e ouvir simultaneamente';document.getElementById('micNote').textContent=next==='connected'?'Nível do microfone em tempo real':'Aguardando início da sessão';document.getElementById('outNote').textContent=next==='connected'?'Nível de voz recebida':'Pronto para reproduzir áudio';document.getElementById('micValue').textContent=next==='connected'?'−18 dB':'— dB';document.getElementById('outValue').textContent=next==='connected'?'−22 dB':'— dB';document.getElementById('muteButton').disabled=next!=='connected';document.getElementById('endButton').disabled=next==='disconnected';for(const [kind,el] of Object.entries(levels))el.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('on',next==='connected'&&i<(kind==='mic'?19:12)));}
+    setState('disconnected',document.querySelector('.state-picker button'));
+    function cycleState(){setState('connecting',document.querySelectorAll('.state-picker button')[1]);}
+  </script>
+</body>
+</html>

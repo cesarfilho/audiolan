@@ -1,0 +1,10 @@
+[package]
+name = "audiolan-audio"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+audiolan-net = { workspace = true }
+tokio = { workspace = true }
+cpal = { workspace = true }
+opus = { workspace = true }
