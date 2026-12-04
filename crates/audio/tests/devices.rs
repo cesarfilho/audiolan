@@ -11,23 +11,23 @@ fn list_devices_and_raw_samples() {
 
     println!("-- saída --");
     for d in host.output_devices().unwrap() {
-        println!("  {:?}", d.name());
+        println!("  {:?}", d.description());
     }
     println!("-- entrada --");
     for d in host.input_devices().unwrap() {
-        println!("  {:?}", d.name());
+        println!("  {:?}", d.description());
     }
 
     let dev = host.default_input_device().unwrap();
-    println!("default input: {:?}", dev.name());
+    println!("default input: {:?}", dev.description());
     let ranges = dev.supported_input_configs().unwrap();
     for r in ranges {
         println!(
             "  cfg: ch={} fmt={:?} rate={}..={}",
             r.channels(),
             r.sample_format(),
-            r.min_sample_rate().0,
-            r.max_sample_rate().0
+            r.min_sample_rate(),
+            r.max_sample_rate()
         );
     }
 
@@ -38,14 +38,14 @@ fn list_devices_and_raw_samples() {
     let s2 = samples.clone();
     let cfg: cpal::StreamConfig = cpal::SupportedStreamConfig::new(
         1u16,
-        cpal::SampleRate(48000),
+        48_000,
         cpal::SupportedBufferSize::Range { min: 0, max: 0 },
         cpal::SampleFormat::F32,
     )
     .into();
     let stream = dev
         .build_input_stream(
-            &cfg,
+            cfg,
             move |d: &[f32], _| {
                 let mut s = s2.lock().unwrap();
                 if s.len() < 48000 {

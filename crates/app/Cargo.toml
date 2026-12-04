@@ -2,9 +2,19 @@
 name = "audiolan-app"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 audiolan-proto = { workspace = true }
 audiolan-net = { workspace = true }
 audiolan-audio = { workspace = true }
-iced = { workspace = true }
+audiolan-update = { workspace = true }
+iced = { workspace = true, features = ["advanced"] }
+dark-light = { workspace = true }
+tokio = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zbus = { version = "5", features = ["tokio"] }

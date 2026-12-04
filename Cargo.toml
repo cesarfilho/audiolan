@@ -1,27 +1,33 @@
 [workspace]
 resolver = "2"
+default-members = ["crates/audiolan"]
 members = [
     "crates/proto",
     "crates/net",
     "crates/audio",
     "crates/app",
-    "crates/server",
-    "crates/client",
+    "crates/update",
+    "crates/audiolan",
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.3.1"
 edition = "2021"
+license = "MIT"
+repository = "https://github.com/cesarfilho/audiolan"
 
 [workspace.dependencies]
 audiolan-proto = { path = "crates/proto" }
 audiolan-app = { path = "crates/app" }
 audiolan-net = { path = "crates/net" }
 audiolan-audio = { path = "crates/audio" }
+audiolan-update = { path = "crates/update" }
 tokio = { version = "1", features = ["full"] }
-iced = { version = "0.13", features = ["tokio"] }
-cpal = "0.15"
+iced = { version = "0.13", features = ["tokio", "canvas"] }
+dark-light = { version = "3", default-features = false, features = ["tokio"] }
+cpal = "0.18.2"
 opus = "0.3"
+rustfft = "6.4"
 mdns-sd = "0.11"
 if-addrs = "0.10"
 

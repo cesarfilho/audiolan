@@ -14,7 +14,9 @@ fn drain(rx: &mut tokio::sync::mpsc::UnboundedReceiver<Command>) -> Vec<Command>
 }
 
 fn count_audio(cmds: &[Command]) -> u32 {
-    cmds.iter().filter(|c| matches!(c, Command::SendAudio(_))).count() as u32
+    cmds.iter()
+        .filter(|c| matches!(c, Command::SendAudio(_)))
+        .count() as u32
 }
 
 #[test]
@@ -22,6 +24,8 @@ fn count_audio(cmds: &[Command]) -> u32 {
 fn capture_encodes_and_sends_frames() {
     let (sink, mut rx) = CmdSender::unbounded();
     let engine = AudioEngine::start(sink).expect("abrir dispositivos de áudio");
+
+    engine.set_muted(false);
 
     // Áudio ambiente por janela fixa de 6 s → deve produzir frames Opus
     // e o medidor deve ver pelo menos uma amostra com energia.
@@ -36,8 +40,14 @@ fn capture_encodes_and_sends_frames() {
     frames += count_audio(&drain(&mut rx));
 
     println!("frames enviados: {frames}, pico de nível: {peak:.6}");
-    assert!(frames >= 50, "captura deve gerar frames Opus (recebidos: {frames})");
-    assert!(peak > 0.0, "medidor deve reagir ao som ambiente (pico: {peak:.6})");
+    assert!(
+        frames >= 50,
+        "captura deve gerar frames Opus (recebidos: {frames})"
+    );
+    assert!(
+        peak > 0.0,
+        "medidor deve reagir ao som ambiente (pico: {peak:.6})"
+    );
 
     // Mudo: o envio deve parar.
     engine.set_muted(true);

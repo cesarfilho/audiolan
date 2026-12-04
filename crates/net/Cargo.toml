@@ -2,9 +2,15 @@
 name = "audiolan-net"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 audiolan-proto = { workspace = true }
 tokio = { workspace = true }
 mdns-sd = { workspace = true }
 if-addrs = { workspace = true }
+gethostname = "1.1"
+
+[dev-dependencies]
+opus = { workspace = true }

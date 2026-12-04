@@ -2,9 +2,15 @@
 name = "audiolan-audio"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 audiolan-net = { workspace = true }
 tokio = { workspace = true }
 cpal = { workspace = true }
 opus = { workspace = true }
+rustfft = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+cpal = { workspace = true, features = ["pipewire"] }

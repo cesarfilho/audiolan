@@ -1,4 +1,9 @@
 /target/
+/releases/*/
+*.key
+.env
+.env.*
+!.env.example
 /.worktrees/
 /worktrees/
 /.superpowers/**/state/
